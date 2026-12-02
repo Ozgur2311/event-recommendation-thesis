@@ -1,0 +1,33 @@
+# Event Recommendation System -- runtime dependencies
+#
+# Developed and reported on Python 3.14 (Windows, CPU only, no GPU at any
+# stage). Python 3.11 or newer is required: the code uses the modern NumPy
+# random Generator API and relies on pandas >= 2.0 datetime resolution
+# behaviour.
+#
+# Lower bounds are given rather than pins, so the pipeline keeps working as
+# the ecosystem moves. Two of them are deliberate:
+#
+#   pandas >= 2.0   The timestamp parsing casts explicitly to datetime64[s]
+#                   instead of taking an int64 view of a datetime column.
+#                   The int64 view was removed in pandas 3.0, and before that
+#                   it silently depended on whichever resolution pandas had
+#                   inferred while parsing.
+#
+#   faiss-cpu       The index is EXACT (IndexFlatIP), not approximate. The
+#                   thesis reports content-based retrieval as a lower bound on
+#                   what the representation supports, and an approximate index
+#                   would confound a weak representation with a lossy search.
+#                   Loading it needs 1.17 GB of RAM.
+
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+faiss-cpu>=1.7.4
+tqdm>=4.65
+
+# Optional: used only by the learned ranker in run_relevance_experiments.py.
+# Absent, that script prints a notice and falls back to a fixed-weight
+# heuristic relevance score -- so the other experiments run without it, but
+# Tables 6.11-6.13 need it to reproduce.
+scikit-learn>=1.3
